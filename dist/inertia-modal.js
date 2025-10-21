@@ -30,11 +30,28 @@ function preserveBackdrop () {
   });
 }
 
+/**
+ * Update the partial component header for in-modal requests
+ */
+function supportPartialReloads () {
+  axios.interceptors.request.use(function(request) {
+
+    if (request.headers['x-inertia-modal-key']) {
+
+      let { component, props } = usePage();
+      request.headers['x-inertia-partial-component'] = props?.modal?.component || component;
+    }
+
+    return response
+  });
+}
+
 const plugin = {
   install(app, options) {
     resolver.setResolveCallback(options.resolve);
 
     preserveBackdrop();
+    supportPartialReloads();
   },
 };
 
